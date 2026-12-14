@@ -1,0 +1,18 @@
+# Sumber sekolah hanya untuk pemeriksaan lokal; izin publikasi belum tersedia.
+/docs/sources/
+
+# Rahasia dan data lokal. Contoh konfigurasi tanpa rahasia tetap dapat dilacak.
+.env
+.env.*
+!.env.example
+/private-media/
+/backups/
+/tmp/
+
+# Hasil runtime dan pengembangan Python.
+__pycache__/
+*.py[cod]
+.venv/
+.coverage
+htmlcov/
+/staticfiles/

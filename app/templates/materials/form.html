@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}{% if material %}Ubah materi{% else %}Tambah materi{% endif %}{% endblock %}
+{% block content %}
+<nav class="breadcrumbs" aria-label="Jejak halaman"><a href="{% url 'portal' %}">Portal</a><span aria-hidden="true">/</span><a href="{% url 'materials:index' %}">Materi</a><span aria-hidden="true">/</span><span>{% if material %}Ubah{% else %}Tambah{% endif %}</span></nav>
+<header class="module-heading"><div><span class="eyebrow">Ruang guru</span><h1>{% if material %}Ubah materi{% else %}Tambah materi{% endif %}</h1><p class="muted">Simpan sebagai draf, lalu periksa dan terbitkan ketika siap dibaca siswa.</p></div></header>
+<div class="material-layout">
+<section class="reading-panel">
+  {% if form.errors %}<div class="alert" role="alert"><strong>Masukan belum berhasil disimpan.</strong><p>Periksa keterangan di bawah. Jika sebelumnya memilih lampiran, pilih kembali berkas sebelum mengirim ulang.</p>{{ form.non_field_errors }}</div>{% endif %}
+  <form method="post" enctype="multipart/form-data" class="material-form" data-busy-form>
+    {% csrf_token %}{{ form.revision }}
+    {% for field in form.visible_fields %}
+    <div class="form-field {% if field.field.widget.input_type == 'checkbox' %}checkbox-field{% endif %}"><label for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %} <span class="required-note">(wajib)</span>{% endif %}</label>{{ field }}{% if field.help_text %}<span class="help-text" id="{{ field.auto_id }}_helptext">{{ field.help_text }}</span>{% endif %}{{ field.errors }}
+    {% if field.name == 'attachment' and material.attachment_id %}<p class="help-text">Lampiran saat ini: <strong>{{ material.attachment.original_name }}</strong>. Biarkan kosong untuk mempertahankannya. Penggantian tetap menyimpan lampiran lama dalam riwayat guru.</p>{% endif %}</div>
+    {% endfor %}
+    <div class="form-actions"><button class="button button-primary" type="submit" data-busy-label="Menyimpan materi…">Simpan draf</button><a class="button button-quiet" href="{% if material %}{% url 'materials:detail' material.pk %}{% else %}{% url 'materials:index' %}{% endif %}">Batal</a></div>
+  </form>
+</section>
+<aside class="context-panel"><span class="eyebrow">Sebelum menyimpan</span><h2>Kelas yang tepat</h2><p>Pilih kelas, mata pelajaran dan semester sesuai satu penugasan mengajar Anda.</p>{% if material %}<p>Kelas, mata pelajaran dan semester terkunci setelah materi dibuat. Buat materi baru bila tujuannya berbeda.</p>{% endif %}<hr><h3>Lampiran pengembangan</h3><p><strong>{{ upload_types }} · maksimal {{ upload_limit_mb }} MiB</strong> per berkas, satu lampiran untuk setiap versi.</p><p>PDF harus utuh dan tidak terenkripsi; TXT harus memakai UTF-8. Batas sementara ini bukan kebijakan resmi sekolah.</p><p class="help-text">Lampiran bersifat opsional. Ringkasan dapat dipakai sebagai isi materi tanpa berkas tambahan.</p></aside>
+</div>
+{% endblock %}

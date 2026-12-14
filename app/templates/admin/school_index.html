@@ -1,0 +1,5 @@
+{% extends "admin/index.html" %}
+{% block content %}
+<section class="admin-overview" aria-label="Ringkasan administratif"><h2>Data saat ini</h2><p>{{ active_accounts }} akun aktif · {{ active_enrollments }} keanggotaan kelas aktif · {{ active_assignments }} penugasan mengajar aktif.</p><p>Kelola akun dan penugasan sesuai kewenangan. Gunakan riwayat untuk meninjau perubahan.</p></section>
+{{ block.super }}
+{% endblock %}

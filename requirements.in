@@ -1,0 +1,5 @@
+Django==5.2.19
+psycopg[binary]==3.3.8
+django-axes==9.0.0
+pypdf==7.0.0
+reportlab==5.1.0

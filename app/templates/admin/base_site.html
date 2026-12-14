@@ -1,0 +1,6 @@
+{% extends "admin/base.html" %}{% load assets %}
+{% block title %}{{ title }} · Pengelolaan BTB Smart School{% endblock %}
+{% block branding %}<div id="site-name"><a href="{% url 'admin:index' %}">BTB Smart School <span>· Pengelolaan</span></a></div>{% endblock %}
+{% block extrastyle %}{{ block.super }}<link rel="stylesheet" href="{% versioned_static 'css/tokens.css' %}"><link rel="stylesheet" href="{% versioned_static 'css/admin.css' %}">{% endblock %}
+{% block dark-mode-vars %}{% endblock %}
+{% block userlinks %}<a href="{% url 'portal' %}">Kembali ke portal</a> / <a href="{% url 'admin:password_change' %}">Ubah kata sandi</a> / <form id="logout-form" method="post" action="{% url 'logout' %}">{% csrf_token %}<button type="submit">Keluar</button></form>{% endblock %}

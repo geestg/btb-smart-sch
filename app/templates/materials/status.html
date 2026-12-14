@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block title %}{{ action_label }}{% endblock %}
+{% block content %}
+<nav class="breadcrumbs" aria-label="Jejak halaman"><a href="{% url 'materials:index' %}">Materi</a><span aria-hidden="true">/</span><a href="{% url 'materials:detail' material.pk %}">Detail materi</a></nav>
+<section class="reading-panel confirmation-panel"><span class="eyebrow">Perubahan status</span><h1>{{ action_label }}</h1><h2>{{ material.title }}</h2><p>{% if action == 'publish' %}Materi akan tersedia bagi siswa dengan keanggotaan aktif di {{ material.teaching_assignment.class_group }}. Pastikan isi dan lampiran sudah benar.{% elif action == 'archive' %}Materi dan lampiran tidak lagi dapat diakses siswa. Isi, lampiran lama dan riwayat tetap tersedia bagi guru pengelola.{% else %}Materi kembali menjadi draf dan tidak dapat diakses siswa sampai diterbitkan ulang. Riwayat sebelumnya tetap disimpan.{% endif %}</p>
+{% if form.errors %}<div class="alert" role="alert">Perubahan status belum disimpan.{{ form.non_field_errors }}</div>{% endif %}
+<form method="post" class="material-form" data-busy-form>{% csrf_token %}{{ form.revision }}<div class="form-field">{{ form.reason.label_tag }}{{ form.reason }}{{ form.reason.errors }}</div><div class="form-actions"><button class="button button-primary" type="submit" data-busy-label="Memperbarui status…">{{ action_label }}</button><a class="button button-quiet" href="{% url 'materials:detail' material.pk %}">Batal</a></div></form></section>
+{% endblock %}

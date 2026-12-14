@@ -1,0 +1,56 @@
+// Stage5 complete synthetic workflow; checkpointed and read-only in --inspect-existing mode.
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
+const {chromium}=require(process.env.PLAYWRIGHT_MODULE_PATH||'playwright');
+async function run(){
+ const root=path.resolve(__dirname,'..'),dir=path.join(root,'tmp/acceptance/learning/browser');fs.mkdirSync(dir,{recursive:true});
+ const file=path.join(dir,'workflow.json'),s=fs.existsSync(file)?JSON.parse(fs.readFileSync(file)):{};
+ const save=()=>fs.writeFileSync(file,JSON.stringify(s,null,2)),inspect=process.argv.includes('--inspect-existing');
+ const base='http://127.0.0.1:8000',password=fs.readFileSync(path.join(root,'.env.demo'),'utf8').trim().replace(/^DEMO_PASSWORD=/,'');
+ const browser=await chromium.launch({headless:true,executablePath:process.env.BROWSER_EXECUTABLE});
+ const r={browser:browser.version(),layouts:[],denied:[],errors:[],resources:[]};
+ async function account(name){const ctx=await browser.newContext({viewport:{width:1440,height:1000},reducedMotion:'reduce'}),p=await ctx.newPage();
+  p.on('pageerror',e=>r.errors.push(e.message));p.on('requestfailed',q=>{if(q.failure()?.errorText!=='net::ERR_ABORTED')r.resources.push(q.url());});await p.goto(base+'/masuk/');await p.locator('[name=username]').fill(name);await p.locator('[name=password]').fill(password);await p.getByRole('button',{name:'Masuk ke portal'}).click();await p.waitForURL('**/portal/');return {p,ctx};}
+ const future=days=>new Date(Date.now()+days*86400000).toISOString().slice(0,16);
+ async function fill(p,fields){for(const[name,value]of Object.entries(fields)){let e=p.locator(`[name="${name}"]`),tag=await e.evaluate(e=>e.tagName);if(tag==='SELECT')await e.selectOption(value);else if(await e.getAttribute('type')==='checkbox')await e.setChecked(value);else await e.fill(value);}}
+ async function choose(p,name,text){await p.locator(`[name=${name}]`).selectOption(await p.locator(`[name=${name}] option`).filter({hasText:text}).first().getAttribute('value'));}
+ async function submit(p,url,fields={},button){await p.goto(base+url);await fill(p,fields);if(await p.locator('[name=reason]').count())await p.locator('[name=reason]').fill('Pengujian sintetis LMS tahap5');await (button?p.getByRole('button',{name:button,exact:true}):p.locator('main button[type=submit]')).click();await p.waitForLoadState('load');assert.equal(await p.locator('main .errorlist').count(),0,await p.locator('main').innerText());}
+ async function layout(p,name){for(const width of [360,768,1440]){await p.setViewportSize({width,height:1000});await p.locator('body').click({position:{x:1,y:1}});assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),name+' overflow');await p.screenshot({path:path.join(dir,`${name}-${width}.png`),fullPage:true});await p.keyboard.press('Tab');assert(await p.locator(':focus').evaluate(e=>e.matches(':focus-visible')&&parseFloat(getComputedStyle(e).outlineWidth)>=2),name+' focus');r.layouts.push({name,width});}await p.evaluate(()=>document.documentElement.style.zoom='2');assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),name+' zoom200');await p.evaluate(()=>document.documentElement.style.zoom='');}
+ async function deny(a,url,status=404){const response=await a.ctx.request.get(base+url,{maxRedirects:0});assert.equal(response.status(),status,url);r.denied.push({url,status});}
+ try{
+  const teacher=await account('demo.guru'),student=await account('demo.siswa.a'),other=await account('demo.siswa.b'),otherTeacher=await account('demo.guru.b'),curr=await account('demo.kurikulum');
+  if(inspect){for(const actor of [teacher,student,curr]){await actor.p.goto(base+'/portal/');assert.equal(await actor.p.locator('main a[href="/lms/"]').count(),1);}}
+  if(!s.room){await teacher.p.goto(base+'/lms/');s.room=await teacher.p.locator('.room-row-data').filter({hasText:'DEMO Kelas A'}).first().getAttribute('data-room-url');save();}
+  if(!inspect&&!s.complete){
+   if(!s.material){await teacher.p.goto(base+'/materi/baru/');await choose(teacher.p,'class_group','DEMO Kelas A');await choose(teacher.p,'subject','DEMO-MAPEL');await choose(teacher.p,'semester','Semester contoh');await fill(teacher.p,{title:'DEMO Materi LMS '+Date.now().toString(36),summary:'Materi sintetis untuk menguji penarikan dari LMS.',week_number:'1'});await teacher.p.getByRole('button',{name:'Simpan draf',exact:true}).click();await teacher.p.waitForURL(/\/materi\/\d+\/$/);s.material=new URL(teacher.p.url()).pathname;save();await submit(teacher.p,s.material+'status/publish/');}
+   if(!s.task){await teacher.p.goto(base+'/tugas/tambah/');await choose(teacher.p,'teaching_assignment','DEMO-MAPEL · DEMO Kelas A');await fill(teacher.p,{title:'DEMO Tugas LMS '+Date.now().toString(36),instructions:'Tugas sintetis untuk rekap LMS, bukan tugas sekolah nyata.',due_at:future(4),max_score:'100',reason:'Uji LMS'});await teacher.p.getByRole('button',{name:'Simpan draf',exact:true}).click();await teacher.p.waitForURL(/\/tugas\/\d+\/$/);s.task=new URL(teacher.p.url()).pathname;save();await submit(teacher.p,s.task+'status/publish/');}
+   if(!s.plan){await submit(teacher.p,s.room+'tindakan/create/',{title:'DEMO Rencana LMS'});s.plan=true;save();}
+   if(!s.topics){const matId=s.material.match(/\d+/)[0],taskId=s.task.match(/\d+/)[0];
+    await teacher.p.goto(base+s.room+'tindakan/topic/');await layout(teacher.p,'topic-form');
+    await submit(teacher.p,s.room+'tindakan/topic/',{title:'Minggu pertama — eksplorasi',week_number:'1',objectives:'Menjelaskan gagasan dengan contoh.',activities:'Baca Materi lalu kerjakan Tugas; kegiatan sintetis.',materials:['1',matId],tasks:['1',taskId]});
+    await submit(teacher.p,s.room+'tindakan/topic/',{title:'Topik kedua — penguatan',week_number:'2',objectives:'Meninjau kembali hasil tugas.',activities:'Diskusi berdasarkan umpan balik.',materials:[matId],tasks:[taskId]});s.topics=true;save();}
+   if(!s.published){await deny(student,s.room);await teacher.p.goto(base+s.room);await layout(teacher.p,'draft-plan');await teacher.p.locator('details.topic-row').nth(1).locator('summary').click();const up=await teacher.p.getByRole('link',{name:'Naikkan',exact:true}).getAttribute('href');await submit(teacher.p,up);await submit(teacher.p,s.room+'tindakan/publish/');s.published=true;save();}
+   if(!s.withdrawn){await submit(teacher.p,s.material+'status/archive/');await student.p.goto(base+s.room);assert.equal(await student.p.locator(`a[href="${s.material}"]`).count(),0);await deny(student,s.material);await layout(student.p,'withdrawn-material');s.withdrawn=true;save();}
+   if(!s.first){await submit(student.p,s.task+'jawab/',{text:'Jawaban LMS pertama sintetis'},'Kumpulkan jawaban');await student.p.waitForURL(/\/tugas\/jawaban\/\d+\/$/);s.first=new URL(student.p.url()).pathname;save();}
+   if(!s.grade1){await submit(teacher.p,s.first+'nilai/',{score:'80',comment:'Tambahkan contoh; hanya untuk siswa ini.',allow_revision:true,revision_until:future(3)});s.grade1=true;save();}
+   if(!s.correction){await submit(teacher.p,s.first+'nilai/',{score:'85',comment:'Koreksi penilaian pertama.',allow_revision:true,revision_until:future(3)});await student.p.goto(base+s.room+'rekap/');assert((await student.p.locator('main').innerText()).includes('85,00'));await layout(student.p,'corrected-grade');s.correction=true;save();}
+   if(!s.revised){await submit(student.p,s.task+'jawab/',{text:'Jawaban LMS revisi dengan contoh'},'Kumpulkan jawaban');await student.p.waitForURL(/\/tugas\/jawaban\/\d+\/$/);s.revised=new URL(student.p.url()).pathname;save();await student.p.goto(base+s.room+'rekap/');const row=student.p.locator('tbody tr').filter({hasText:'DEMO Tugas LMS'});assert((await row.innerText()).includes('Terkumpul'));assert(!(await row.innerText()).includes('85,00'));}
+   if(!s.grade2){await submit(teacher.p,s.revised+'nilai/',{score:'90',comment:'Revisi terkini dinilai.'});s.grade2=true;save();}
+   s.complete=true;save();
+  }
+  await teacher.p.goto(base+'/lms/');const teacherRooms=await teacher.p.locator('.room-row-data').evaluateAll(a=>a.map(e=>e.getAttribute('data-room-url')));
+  s.empty_teacher_room=teacherRooms.find(u=>u!==s.room)||null;
+  await curr.p.goto(base+'/lms/?coverage=missing');s.empty_review_room=await curr.p.locator('.room-row-data').first().getAttribute('data-room-url');save();
+  for(const [a,name,url]of [[teacher,'teacher-room',s.room],[student,'student-room',s.room],[student,'student-report',s.room+'rekap/'],[teacher,'teacher-report',s.room+'rekap/'],[teacher,'history',s.room+'riwayat/'],[curr,'coverage','/lms/'],[curr,'missing-plan','/lms/?coverage=missing'],[curr,'curriculum-report',s.room+'rekap/']]){assert.equal((await a.p.goto(base+url)).status(),200);await layout(a.p,name);}
+  await student.p.goto(base+s.room+'rekap/');const text=await student.p.locator('main').innerText();assert(text.includes('2 dari 2 tugas'));assert(text.includes('90,00'));assert(text.includes('Revisi terkini dinilai.'));
+  await curr.p.goto(base+s.room+'rekap/');assert(!(await curr.p.locator('main').innerText()).includes('Revisi terkini dinilai.'));assert.equal(await curr.p.locator('a[href*="/tugas/jawaban/"]').count(),0);
+  await teacher.p.goto(base+s.room+'tindakan/topic/');assert.equal(await teacher.p.locator('[name=title]').inputValue(),'');await layout(teacher.p,'new-topic-empty-title');
+  await teacher.p.goto(base+s.room+'riwayat/');assert((await teacher.p.locator('main').innerText()).includes('Terbitkan rencana'));await teacher.p.locator('.revision-row summary').first().click();assert((await teacher.p.locator('main').innerText()).includes('Status: Diterbitkan'));
+  await curr.p.goto(base+s.empty_review_room+'rekap/');assert((await curr.p.locator('main').innerText()).includes('Belum ada Tugas untuk dihitung'));await layout(curr.p,'empty-report');
+  await student.p.goto(base+s.room);await student.p.locator('.topic-row summary').nth(1).click();
+  const material=student.p.locator('.source-groups a[href^="/materi/"]').first();const materialUrl=await material.getAttribute('href');await material.click();await student.p.waitForURL(base+materialUrl);assert.equal((await student.ctx.request.get(base+materialUrl)).status(),200);
+  await student.p.goto(base+s.room);await student.p.locator('.topic-row summary').first().click();const task=student.p.locator('.source-groups a[href^="/tugas/"]').first();const taskUrl=await task.getAttribute('href');await task.click();await student.p.waitForURL(base+taskUrl);assert.equal((await student.ctx.request.get(base+taskUrl)).status(),200);await deny(student,s.material);
+  await deny(other,s.room);await deny(otherTeacher,s.room+'tindakan/title/');await deny(curr,s.room+'tindakan/title/',403);await deny(curr,s.revised,403);await deny(curr,'/bk/laporan/',403);
+  assert.deepEqual(r.errors,[]);assert.deepEqual(r.resources,[]);fs.writeFileSync(path.join(dir,inspect?'inspection-results.json':'browser-results.json'),JSON.stringify(r,null,2));console.log(JSON.stringify({success:true,inspect,screenshots:r.layouts.length,denials:r.denied.length,room:s.room,task:s.task}));
+ }finally{await browser.close();}
+}
+run().catch(e=>{console.error(e);process.exitCode=1;});

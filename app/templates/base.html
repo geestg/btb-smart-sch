@@ -1,0 +1,33 @@
+{% load assets %}<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>{% block title %}Portal{% endblock %} · BTB Smart School</title>
+  <link rel="stylesheet" href="{% versioned_static 'css/tokens.css' %}">
+  <link rel="stylesheet" href="{% versioned_static 'css/app.css' %}">
+  <script defer src="{% versioned_static 'js/forms.js' %}"></script>
+</head>
+<body data-section="{{ request.resolver_match.namespace|default:'portal' }}">
+  <a class="skip-link" href="#utama">Lewati ke isi utama</a>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="{% url 'portal' %}" aria-label="BTB Smart School, kembali ke portal">
+        <span class="brand-name">BTB <span>Smart School</span></span>
+        <span class="brand-school">SMA Swasta Bintang Timur 1 Balige</span>
+      </a>
+      {% if user.is_authenticated %}
+      <nav aria-label="Navigasi utama" class="header-nav">
+        <a class="nav-link" href="{% url 'portal' %}" aria-current="{% block portal_current %}false{% endblock %}">Portal</a>
+        {% for item in main_navigation %}<a class="nav-link" href="{{ item.url }}" {% if current_service == item.slug %}aria-current="page"{% endif %} aria-label="{{ item.name }}">{% if item.slug == 'bk' %}BK{% else %}{{ item.name }}{% endif %}</a>{% endfor %}
+        {% if management_access %}<a class="nav-link" href="{% url 'admin:index' %}">Pengelolaan</a>{% endif %}
+        <form action="{% url 'logout' %}" method="post">{% csrf_token %}<button class="button button-quiet" type="submit">Keluar</button></form>
+      </nav>
+      {% else %}<span class="header-caption">Portal layanan sekolah</span>{% endif %}
+    </div>
+  </header>
+  <main id="utama" class="page-shell" tabindex="-1">{% if messages %}<div class="message-list" aria-live="polite">{% for message in messages %}<p class="message message-{{ message.tags }}">{{ message }}</p>{% endfor %}</div>{% endif %}{% block content %}{% endblock %}</main>
+  <footer class="site-footer"><span>BTB Smart School</span><span>SMA Swasta Bintang Timur 1 Balige</span></footer>
+</body>
+</html>

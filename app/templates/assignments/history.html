@@ -1,0 +1,4 @@
+{% extends "base.html" %}
+{% block title %}Riwayat tugas{% endblock %}
+{% block content %}<nav class="breadcrumbs" aria-label="Jejak halaman"><a href="{% url 'assignments:detail' task.pk %}">{{ task.title }}</a></nav><h1>Riwayat tugas</h1><section class="reading-panel">{% for item in page_obj %}<article class="history-entry"><h2>Perubahan {{ item.number }} · {{ item.snapshot.title }}</h2><p>{{ item.status_label }} · {{ item.actor.username }} · {{ item.created_at|date:"j M Y, H:i:s" }} WIB</p><p>{{ item.reason }}</p><div class="prose">{{ item.snapshot.instructions|linebreaks }}</div><p>Tenggat: {{ item.due_at|date:"j M Y, H:i" }} WIB · Nilai maksimum: {{ item.snapshot.max_score }}</p></article>{% endfor %}{% include "materials/pagination.html" %}</section>{% endblock %}
+

@@ -1,0 +1,83 @@
+:root, html[data-theme="light"], html[data-theme="dark"] {
+  color-scheme: light;
+  --secondary: var(--primary-hover);
+  --accent: var(--surface);
+  --primary-fg: var(--surface);
+  --body-fg: var(--text);
+  --body-bg: var(--canvas);
+  --body-quiet-color: var(--text-muted);
+  --body-loud-color: var(--text);
+  --header-color: var(--text);
+  --header-branding-color: var(--text);
+  --header-bg: var(--surface);
+  --header-link-color: var(--primary-hover);
+  --breadcrumbs-bg: var(--sky-soft);
+  --breadcrumbs-fg: var(--text-muted);
+  --breadcrumbs-link-fg: var(--primary);
+  --link-fg: var(--primary);
+  --link-hover-color: var(--primary-hover);
+  --hairline-color: var(--border);
+  --border-color: var(--border);
+  --darkened-bg: var(--sky-soft);
+  --selected-bg: var(--sky-soft);
+  --selected-row: var(--sky-soft);
+  --error-fg: var(--danger);
+  --message-success-bg: var(--success-soft);
+  --message-warning-bg: var(--warning-soft);
+  --message-error-bg: var(--danger-soft);
+  --object-tools-bg: var(--primary);
+  --object-tools-hover-bg: var(--primary-hover);
+  --button-bg: var(--primary);
+  --button-hover-bg: var(--primary-hover);
+  --default-button-bg: var(--primary);
+  --default-button-hover-bg: var(--primary-hover);
+  --font-family-primary: var(--font);
+}
+/* tokens.css owns colors; do not duplicate component palettes. */
+#header { padding-block: 24px; }
+#site-name { font-weight: 650; font-size: 1.2rem; }
+#site-name span { font-weight: 400; }
+.module { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; }
+.module h2, .module caption, .module .fieldset-heading, .module .inline-heading, .module.collapse summary { padding: 12px 16px; border: 0; background: var(--sky-soft); color: var(--primary-hover); font-size: .9375rem; font-weight: 650; }
+.submit-row, .object-tools a { border-radius: var(--radius-control); }
+input, select, textarea { max-width: 100%; }
+input[type="text"], input[type="password"], select, textarea { min-height: 44px; }
+.button, input[type="submit"], .object-tools a { min-height: 44px; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+#user-tools button { min-height: 44px; }
+body { font: 16px/1.6 var(--font); }
+#container { min-width: 0; }
+#header { background: var(--surface); color: var(--text); border-bottom: 1px solid var(--border); box-shadow: var(--shadow-card); gap: 16px; }
+#header a:link, #header a:visited, #logout-form button { color: var(--primary-hover); }
+#user-tools { font-size: .875rem; text-transform: none; letter-spacing: 0; line-height: 1.8; }
+#header #site-name a { color: var(--text); font-size: 1.4rem; }
+@supports (backdrop-filter: blur(12px)) { #header { background: var(--glass-surface); backdrop-filter: blur(12px); } }
+div.breadcrumbs { background: var(--canvas); color: var(--text-muted); font-size: .9375rem; padding-block: 16px; }
+#content { max-width: 1440px; width: auto; box-sizing: border-box; margin-inline: auto; padding: 32px; overflow-wrap: anywhere; }
+#content h1 { color: var(--text); font-size: 1.875rem; font-weight: 650; }
+.module { box-shadow: var(--shadow-card); }
+.module caption a:link, .module caption a:visited { color: var(--primary-hover); }
+th, td { font-size: .9375rem; padding: 12px; line-height: 1.6; }
+.form-row { padding: 16px; }
+form .aligned .flex-container { flex-wrap: wrap; gap: 8px 16px; }
+form .aligned .flex-container > div { min-width: 0; max-width: 100%; }
+form .aligned label { max-width: 100%; }
+form .aligned .related-widget-wrapper { float: none; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; max-width: 100%; }
+form .aligned select, form .aligned input, form .aligned textarea { box-sizing: border-box; max-width: 100%; min-width: 0; }
+form .aligned .vTextField, form .aligned .vLargeTextField { width: min(480px, 100%); }
+fieldset.module { overflow: visible; }
+.form-row label, form .aligned p.help, form .aligned div.help, .help, input, textarea, select, .submit-row input { font-size: .9375rem; }
+form .aligned .help ul, form .aligned .help li, #changelist .actions label, #changelist .paginator { font-size: .9375rem; }
+.submit-row { background: var(--sky-soft); border: 1px solid var(--border); padding: 16px; }
+.admin-overview { margin-bottom: 24px; background: var(--sky-gradient); padding: 24px; border: 1px solid var(--border); border-radius: 20px; }
+.admin-overview h2 { color: var(--text); }
+.admin-overview p { margin-bottom: 8px; font-size: .9375rem; }
+#changelist-filter h2 { color: var(--primary-hover); }
+.dashboard #content { width: auto; display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 24px; }
+.dashboard #content > h1, .dashboard #content > h2, .dashboard #content > .admin-overview { grid-column: 1 / -1; margin: 0; }
+.dashboard #content-main { float: none; width: auto; min-width: 0; }
+.dashboard #content-related { float: none; width: auto; margin: 0; min-width: 0; }
+.dashboard #content-related .module { width: auto; }
+@media (max-width: 1100px) { .dashboard #content { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 767px) { #content { padding: 20px; } #header { align-items: flex-start; } #content-related { width: auto; } }
+@media (prefers-reduced-motion: reduce) { * { transition-duration: 0ms !important; animation-duration: 0ms !important; } }

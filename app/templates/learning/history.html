@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% block title %}Riwayat rencana{% endblock %}
+{% block content %}
+{% include 'learning/nav.html' %}
+<header class="module-heading compact-heading"><div><h1>Riwayat rencana</h1><p>{{ room.class_group.name }} · {{ room.subject.name }} · Revisi terbaru di atas.</p></div></header>
+<section class="disclosure-list" aria-label="Revisi rencana">
+{% for change in page_obj %}<details class="revision-row" data-disclosure>
+  <summary><span class="row-title">Revisi {{ change.number }} · {{ change.action_label }}<span class="row-meta">{{ change.created_at|date:'j M Y, H:i' }} WIB · {{ change.actor.get_full_name|default:change.actor.username }}</span></span><span class="badge">{{ change.status_label }}</span><span class="disclosure-action" data-disclosure-label>Lihat detail</span></summary>
+  <div class="disclosure-content"><h2>{{ change.snapshot.title }}</h2><p><strong>Alasan:</strong> {{ change.reason }}</p><p class="help-text">Status: {{ change.status_label }}. Judul referensi di bawah memakai data saat ini yang boleh Anda akses; ID referensi historis tetap disimpan.</p>
+    {% for topic in change.detail_topics %}<section class="source-section"><h3>{% if topic.week_number %}Minggu {{ topic.week_number }} · {% endif %}{{ topic.title }}</h3><h4>Tujuan pembelajaran</h4>{{ topic.objectives|linebreaks }}<h4>Aktivitas</h4>{{ topic.activities|linebreaks }}
+      <div class="source-groups">{% for group in topic.source_groups %}<section><h4>{{ group.label }}</h4><ul>{% for source in group.items %}<li>{{ source.title }} <span class="help-text">(ID {{ source.id }})</span></li>{% empty %}<li class="help-text">Tidak ada referensi {{ group.label }}.</li>{% endfor %}</ul></section>{% endfor %}</div>
+    </section>{% empty %}<p>Belum ada topik pada revisi ini.</p>{% endfor %}
+  </div>
+</details>{% endfor %}
+</section>
+{% include 'materials/pagination.html' %}
+{% endblock %}

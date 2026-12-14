@@ -1,0 +1,27 @@
+:root {
+  --canvas: #F7FBFF;
+  --surface: #FFFFFF;
+  --sky-soft: #E0F2FE;
+  --sky: #7DD3FC;
+  --primary: #0369A1;
+  --primary-hover: #075985;
+  --text: #111827;
+  --text-muted: #475569;
+  --border: #E2E8F0;
+  --focus: #0284C7;
+  --danger: #B91C1C;
+  --danger-soft: #FEF2F2;
+  --success: #166534;
+  --success-soft: #F0FDF4;
+  --warning-soft: #FFFBEB;
+  --glass-surface: rgb(255 255 255 / .88);
+  --shadow-tint: rgb(17 24 39 / .04);
+  --shadow-card: 0 4px 20px rgb(17 24 39 / .045);
+  --shadow-raised: 0 12px 32px rgb(17 24 39 / .08);
+  --sky-gradient: linear-gradient(120deg, var(--sky-soft), var(--canvas) 75%);
+  --radius-card: 20px;
+  --radius-control: 10px;
+  --motion: 200ms;
+  --font: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+@media (prefers-reduced-motion: reduce) { :root { --motion: 0ms; } }

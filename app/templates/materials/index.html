@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Materi{% endblock %}
+{% block content %}
+<nav class="breadcrumbs" aria-label="Jejak halaman"><a href="{% url 'portal' %}">Portal</a><span aria-hidden="true">/</span><span>Materi</span></nav>
+<header class="module-heading"><div><span class="eyebrow">Pembelajaran</span><h1>Materi</h1><p class="muted">{% if is_teacher %}Kelola bahan belajar pada penugasan mengajar Anda.{% else %}Bahan belajar yang telah diterbitkan untuk kelas Anda.{% endif %}</p></div>{% if can_create %}<a class="button button-primary" href="{% url 'materials:new' %}">Tambah materi <span aria-hidden="true">+</span></a>{% endif %}</header>
+<section class="filter-panel" aria-labelledby="filter-title">
+  <h2 id="filter-title">Temukan materi</h2>
+  <form method="get" class="filter-grid">
+    {% for field in filter_form %}<div class="form-field {% if field.name == 'q' %}filter-search{% endif %}"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{{ field.errors }}</div>{% endfor %}
+    <div class="filter-actions"><button class="button button-primary" type="submit">Terapkan filter</button><a class="button button-quiet" href="{% url 'materials:index' %}">Atur ulang</a></div>
+  </form>
+</section>
+{% if filter_form.errors %}<div class="alert" role="alert">Pilihan filter belum sesuai. Periksa kembali pilihan Anda; materi di luar izin akun tidak ditampilkan.</div>{% endif %}
+<section aria-label="Daftar materi">
+  {% if page_obj.object_list %}<div class="material-grid">
+  {% for material in page_obj %}
+  <article class="material-card">
+    <div class="material-card-top"><span class="eyebrow">Minggu {{ material.week_number }}</span><span class="badge state-{{ material.status }}">{{ material.get_status_display }}</span></div>
+    <h2><a href="{% url 'materials:detail' material.pk %}">{{ material.title }}</a></h2>
+    <p class="muted">{{ material.summary|truncatewords:30 }}</p>
+    <dl class="compact-meta"><div><dt>Kelas</dt><dd>{{ material.teaching_assignment.class_group.name }}</dd></div><div><dt>Mata pelajaran</dt><dd>{{ material.teaching_assignment.subject.name }}</dd></div><div><dt>Semester</dt><dd>{{ material.teaching_assignment.semester }}</dd></div></dl>
+    <div class="material-card-foot"><span>Diperbarui {{ material.updated_at|date:"j M Y, H:i" }} WIB</span>{% if material.manageable %}<a href="{% url 'materials:history' material.pk %}">Riwayat</a>{% endif %}</div>
+  </article>{% endfor %}</div>
+  {% include "materials/pagination.html" %}
+  {% else %}<div class="empty-state"><h2>{% if has_filters %}Tidak ada materi yang sesuai{% else %}Belum ada materi untuk ditampilkan{% endif %}</h2><p>{% if has_filters %}Ubah pilihan filter atau atur ulang pencarian.{% elif can_create %}Buat materi pertama sebagai draf, periksa lampirannya, lalu terbitkan untuk siswa.{% elif is_teacher %}Periksa penugasan mengajar dengan operator. Materi hanya dapat dikelola pada penugasan yang aktif.{% else %}Materi akan muncul setelah guru menerbitkannya untuk kelas yang Anda ikuti. Hubungi guru jika materi yang diperlukan belum terlihat.{% endif %}</p></div>{% endif %}
+</section>
+{% endblock %}

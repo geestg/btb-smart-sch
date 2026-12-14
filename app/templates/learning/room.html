@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% block title %}Rencana pembelajaran{% endblock %}
+{% block content %}
+{% include 'learning/nav.html' %}
+<header class="module-heading compact-heading"><div><h1>{% if learning_mode == 'student' %}{{ room.subject.name }}{% else %}{{ plan.title|default:'Rencana belum tersedia' }}{% endif %}</h1><p>{{ room.class_group.name }} · {{ room.semester }}<br>Guru: {{ room.teacher.get_full_name|default:room.teacher.username }}</p></div></header>
+<section class="reading-panel compact-panel plan-toolbar" aria-label="Status dan tindakan rencana">
+  <div><span class="badge">{% if plan %}{{ plan.get_status_display }}{% else %}Belum terbit{% endif %}</span><span class="help-text">{{ page_obj.paginator.count }} topik</span></div>
+  {% if manager %}<div class="form-actions">
+    {% if not plan %}<a class="button button-primary" href="{% url 'learning:edit' room.pk 'create' %}?mode={{ learning_mode }}">Buat rencana</a>
+    {% elif plan.status == 'draft' %}<a class="button button-primary" href="{% url 'learning:edit' room.pk 'topic' %}?mode={{ learning_mode }}">Tambah topik</a><a class="button button-quiet" href="{% url 'learning:edit' room.pk 'publish' %}?mode={{ learning_mode }}">Terbitkan rencana</a><a href="{% url 'learning:edit' room.pk 'title' %}?mode={{ learning_mode }}">Ubah judul</a>
+    {% else %}<a class="button button-quiet" href="{% url 'learning:edit' room.pk 'draft' %}?mode={{ learning_mode }}">Ubah rencana</a>{% endif %}
+    {% if plan %}<a href="{% url 'learning:history' room.pk %}?mode={{ learning_mode }}">Riwayat rencana</a>{% endif %}
+  </div>{% endif %}
+</section>
+{% if reviewer and not manager %}<p class="help-text">Peninjauan menunjukkan pemetaan, tanpa akses isi Materi, jawaban, atau perubahan nilai.</p>{% endif %}
+<section class="disclosure-list" aria-label="Topik pembelajaran">
+{% for topic in page_obj %}<details class="topic-row" data-disclosure>
+  <summary><span class="topic-week">{% if topic.week_number %}Minggu {{ topic.week_number }}{% else %}Topik{% endif %}</span><span class="row-title">{{ topic.title }}<span class="row-meta">{{ topic.material_count }} Materi · {{ topic.task_count }} Tugas {% if reviewer and not manager %}ditautkan{% else %}tersedia{% endif %}</span></span><span class="disclosure-action" data-disclosure-label>Lihat detail</span></summary>
+  <div class="disclosure-content">
+    <h3>Tujuan pembelajaran</h3><div class="prose">{{ topic.objectives|linebreaks }}</div>
+    <h3>Aktivitas</h3><div class="prose">{{ topic.activities|linebreaks }}</div>
+    <div class="source-groups">{% for group in topic.source_groups %}<section><h3>{{ group.label }}</h3><ul>{% for source in group.items %}<li>{% if source.allowed %}<a href="{% if source.kind == 'material' %}{% url 'materials:detail' source.id %}{% else %}{% url 'assignments:detail' source.id %}{% endif %}">{{ source.title }}</a>{% else %}{{ source.title }}{% endif %}{% if source.state %}<br><span class="badge">{{ source.state }}</span>{% endif %}</li>{% empty %}<li class="help-text">Belum ada {{ group.label }} yang {% if learning_mode == 'student' %}dapat diakses{% else %}ditautkan{% endif %}.</li>{% endfor %}</ul></section>{% endfor %}</div>
+    {% if manager and plan.status == 'draft' %}<div class="topic-controls"><span class="help-text">Posisi {{ topic.position }} · urutan diatur guru</span><div class="form-actions"><a href="{% url 'learning:topic_edit' room.pk topic.pk 'topic' %}?mode={{ learning_mode }}">Ubah topik</a>{% if topic.position > 1 %}<a href="{% url 'learning:topic_edit' room.pk topic.pk 'up' %}?mode={{ learning_mode }}">Naikkan</a>{% endif %}{% if topic.position < page_obj.paginator.count %}<a href="{% url 'learning:topic_edit' room.pk topic.pk 'down' %}?mode={{ learning_mode }}">Turunkan</a>{% endif %}</div></div>{% endif %}
+  </div>
+</details>{% empty %}<section class="reading-panel compact-panel"><h2>Belum ada topik</h2><p>{% if manager %}Buat rencana dan tambahkan topik, tujuan serta aktivitas sebelum menerbitkan.{% else %}Guru belum menerbitkan rencana untuk ruang ini.{% endif %}</p></section>{% endfor %}
+</section>
+{% include 'materials/pagination.html' %}
+<p class="help-text">Tautan mengikuti izin dan status modul asal. Membuka materi bukan bukti penguasaan.</p>
+{% endblock %}

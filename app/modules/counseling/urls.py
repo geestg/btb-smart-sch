@@ -1,0 +1,35 @@
+from django.urls import path
+from . import views, family_views as family
+
+app_name = "counseling"
+urlpatterns = [
+    path("relasi-wali/",family.links,name="links"),
+    path("relasi-wali/baru/",family.link_edit,name="link_new"),
+    path("relasi-wali/<int:pk>/ubah/",family.link_edit,name="link_edit"),
+    path("relasi-wali/<int:pk>/cabut/",family.link_edit,{"revoke":True},name="link_revoke"),
+    path("laporan/<int:pk>/publikasi-wali/",family.publish,name="guardian_publish"),
+    path("laporan/<int:pk>/tarik-publikasi-wali/",family.publish,{"withdraw":True},name="guardian_withdraw"),
+    path("anak/",family.children,name="children"),
+    path("anak/<int:pk>/",family.children,name="child"),
+    path("anak/<int:pk>/catatan/<int:entry_pk>/",family.children,name="child_entry"),
+    path("kotak-masuk/",family.inbox,name="inbox"),
+    path("kotak-masuk/<int:pk>/",family.inbox,name="inbox_detail"),
+    path("kotak-masuk/<int:pk>/baca/",family.inbox,{"read":True},name="inbox_read"),
+    path("kotak-masuk/<int:pk>/pdf/",family.inbox,{"download":True},name="inbox_pdf"),
+    path("surat/",family.letter_list,name="letters"),
+    path("surat/<int:pk>/",family.letter,name="letter"),
+    path("surat/<int:pk>/<slug:kind>/",family.letter,name="letter_action"),
+    path("peninjauan/",family.reviews,name="reviews"),
+    path("peninjauan/<int:pk>/",family.reviews,name="review"),
+    path("tata-tertib/<slug:slug>/", views.regulation_topic, name="topic"),
+    path("", views.index, name="index"), path("tata-tertib/", views.regulations, name="regulations"), path("katalog/", views.catalog, name="catalog"),
+    path("buku-saya/", views.my_book, name="my_book"), path("buku-saya/<int:pk>/", views.public_detail, name="public_detail"),
+    path("laporan/", views.incidents, name="incidents"), path("laporan/baru/", views.report_edit, name="new"),
+    path("laporan/<int:pk>/", views.case_detail, name="case"), path("laporan/<int:pk>/ubah/", views.report_edit, name="edit"),
+    path("laporan/<int:pk>/koreksi/", views.report_edit, {"correction": True}, name="correct"),
+    path("laporan/<int:pk>/tindakan/<slug:kind>/", views.action, name="action"),
+    path("laporan/<int:pk>/bukti/<int:revision_pk>/", views.evidence, name="evidence"),
+    path("laporan/<int:pk>/audit/", views.audit, name="audit"),
+    path("siswa/", views.students, name="students"), path("siswa/<int:pk>/", views.student_book, name="student_book"),
+    path("siswa/<int:pk>/konseling/", views.private_notes, name="private"),
+]

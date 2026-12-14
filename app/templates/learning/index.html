@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% block title %}{% if learning_mode == 'student' %}Ruang belajar saya{% elif learning_mode == 'teacher' %}Ruang mengajar{% else %}Cakupan pembelajaran{% endif %}{% endblock %}
+{% block content %}
+{% include 'learning/nav.html' %}
+<header class="module-heading compact-heading"><div>
+<h1>{% if learning_mode == 'student' %}Ruang belajar saya{% elif learning_mode == 'teacher' %}Ruang mengajar{% else %}Cakupan pembelajaran{% endif %}</h1>
+{% if learning_mode == 'student' %}<p>{% if student_classes|length == 1 %}{{ student_classes.0 }}{% else %}{{ student_classes|length }} kelas{% endif %} · {% if student_periods|length == 1 %}{{ student_periods.0.0 }} · {{ student_periods.0.1 }}{% else %}{{ student_periods|length }} periode{% endif %}</p>{% else %}<p>{% if learning_mode == 'teacher' %}Rencana dan rekap pada penugasan mengajar Anda.{% else %}Tinjau rencana dan rekap sesuai mandat Anda.{% endif %}</p>{% endif %}
+</div></header>
+{% if primary_filters or extra_filters %}<section class="filter-panel compact-panel" aria-label="Filter ruang pembelajaran"><form method="get" class="compact-filters"><input type="hidden" name="mode" value="{{ learning_mode }}">
+{% if form.errors %}<p class="alert" role="alert">Filter belum dapat diterapkan. Periksa pilihan di bawah atau gunakan Atur ulang.</p>{% endif %}
+<div class="filter-grid">{% for field in primary_filters %}<div class="form-field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{{ field.errors }}</div>{% endfor %}</div>
+<div class="filter-toolbar">{% if extra_filters %}<details class="filter-more" {% if more_filters_open %}open{% endif %}><summary>Filter lainnya</summary><div class="filter-grid">{% for field in extra_filters %}<div class="form-field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{{ field.errors }}</div>{% endfor %}</div></details>{% endif %}
+<div class="filter-actions"><button class="button button-primary">Tampilkan</button><a class="button button-quiet" href="{% url 'learning:index' %}?mode={{ learning_mode }}">Atur ulang</a></div></div></form></section>
+{% elif form.errors %}<p class="alert" role="alert">Filter tidak sesuai. <a href="{% url 'learning:index' %}?mode={{ learning_mode }}">Tampilkan ruang belajar saya</a>.</p>{% endif %}
+<section aria-label="{% if learning_mode == 'curriculum' %}Tabel cakupan pembelajaran{% else %}Ruang pembelajaran{% endif %}">
+{% if learning_mode == 'curriculum' %}
+<div class="result-heading"><h2 class="list-heading">{{ page_obj.paginator.count }} ruang dalam cakupan</h2><a href="{% url 'learning:index' %}?mode=curriculum&amp;coverage=missing{% if form.semester.value %}&amp;semester={{ form.semester.value|urlencode }}{% endif %}{% if form.class_group.value %}&amp;class_group={{ form.class_group.value|urlencode }}{% endif %}{% if form.subject.value %}&amp;subject={{ form.subject.value|urlencode }}{% endif %}{% if form.academic_year.value %}&amp;academic_year={{ form.academic_year.value|urlencode }}{% endif %}">Cari yang belum terbit</a></div>
+<div class="reading-panel compact-panel"><div class="table-scroll" tabindex="0" role="region" aria-label="Cakupan rencana per kelas dan mata pelajaran"><table><thead><tr><th>Kelas / periode</th><th>Mata pelajaran</th><th>Guru</th><th>Status rencana</th><th>Peninjauan</th></tr></thead><tbody>
+{% for item in page_obj %}<tr class="room-row-data" data-room-url="{% url 'learning:room' item.pk %}"><td>{{ item.class_group.name }}<br><span class="help-text">{{ item.semester }}</span></td><td>{{ item.subject.name }}<br><span class="help-text">{{ item.subject.code }}</span></td><td>{{ item.teacher.get_full_name|default:item.teacher.username }}</td><td><span class="badge">{% if item.learning_plan %}{{ item.learning_plan.get_status_display }}{% else %}Belum terbit{% endif %}</span></td><td>{% if item.learning_plan %}<a href="{% url 'learning:room' item.pk %}?mode=curriculum">Buka rencana</a><br>{% endif %}<a href="{% url 'learning:report' item.pk %}?mode=curriculum">Lihat rekap</a></td></tr>
+{% empty %}<tr><td colspan="5">Belum ada ruang sesuai filter dan mandat Anda.</td></tr>{% endfor %}</tbody></table></div></div>
+{% else %}
+<ul class="course-cards{% if page_obj.paginator.count == 1 %} course-cards-single{% endif %}">
+{% for item in page_obj %}<li class="reading-panel compact-panel course-card room-row-data" data-room-url="{% url 'learning:room' item.pk %}">
+<h2>{{ item.subject.name }}</h2><p>{{ item.teacher.get_full_name|default:item.teacher.username }}</p><p class="help-text">{{ item.class_group.name }} · {{ item.semester }}</p>
+{% if learning_mode == 'teacher' %}<p><span class="badge">{% if item.learning_plan %}{{ item.learning_plan.get_status_display }}{% else %}Belum terbit{% endif %}</span>{% if item.learning_plan %} <span class="help-text">{{ item.learning_plan.title }}</span>{% endif %}</p>{% endif %}
+<div class="course-card-actions">{% if learning_mode == 'student' %}<a class="button button-primary" href="{% url 'learning:room' item.pk %}?mode=student">Buka pembelajaran</a>{% elif item.may_manage %}<a class="button button-primary" href="{% if item.learning_plan %}{% url 'learning:room' item.pk %}{% else %}{% url 'learning:edit' item.pk 'create' %}{% endif %}?mode=teacher">{% if item.learning_plan %}Kelola rencana{% else %}Buat rencana{% endif %}</a><a href="{% url 'learning:report' item.pk %}?mode=teacher">Lihat rekap</a>{% endif %}</div>
+</li>{% empty %}<li class="reading-panel compact-panel"><h2>{% if learning_mode == 'student' %}Pembelajaran belum tersedia{% else %}Belum ada ruang yang sesuai{% endif %}</h2><p>{% if learning_mode == 'student' %}Rencana yang diterbitkan untuk kelas Anda akan muncul di sini.{% else %}Ubah filter atau periksa penugasan Anda.{% endif %}</p></li>{% endfor %}
+</ul>{% endif %}</section>
+{% include 'materials/pagination.html' %}
+{% endblock %}

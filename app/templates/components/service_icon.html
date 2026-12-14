@@ -1,0 +1,9 @@
+<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+{% if service.slug == 'materi' %}<path d="M4 4h7a3 3 0 0 1 3 3v14a4 4 0 0 0-4-3H4zM14 7a3 3 0 0 1 3-3h3v14h-3a3 3 0 0 0-3 3M7 8h3M7 12h3"/>
+{% elif service.slug == 'tugas' %}<path d="M8 4H5v17h14V4h-3M9 3h6v4H9zM8 13l2 2 5-5M8 18h7"/>
+{% elif service.slug == 'perpustakaan' %}<path d="M4 4h4v16H4zM10 4h4v16h-4zM16 5l4-1 3 15-4 1zM5 15h2M11 15h2"/>
+{% elif service.slug == 'lms' %}<path d="M3 8l9-5 9 5-9 5zM6 10v7l6 4 6-4v-7M21 8v7"/>
+{% elif service.slug == 'ujian' %}<path d="M5 3h11v7M5 3v18h9M8 7h5M8 11h3"/><circle cx="17" cy="16" r="5"/><path d="M17 13v3l2 1"/>
+{% elif service.slug == 'bk' %}<path d="M12 21s-9-5-9-12a5 5 0 0 1 9-3 5 5 0 0 1 9 3c0 7-9 12-9 12zM7 12h3l2-4 2 7 2-3h2"/>
+{% else %}<circle cx="9" cy="7" r="3"/><path d="M3 21v-5a6 6 0 0 1 12 0v5M17 4a3 3 0 0 1 0 6M18 13a5 5 0 0 1 3 5v3"/>{% endif %}
+</svg>

@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block title %}Riwayat · {{ material.title }}{% endblock %}
+{% block content %}
+<nav class="breadcrumbs" aria-label="Jejak halaman"><a href="{% url 'materials:index' %}">Materi</a><span aria-hidden="true">/</span><a href="{% url 'materials:detail' material.pk %}">Detail materi</a><span aria-hidden="true">/</span><span>Riwayat</span></nav>
+<header class="module-heading"><div><span class="eyebrow">Khusus guru pengelola</span><h1>Riwayat perubahan</h1><p class="muted">{{ material.title }} · Buka revisi untuk melihat isi dan lampiran saat perubahan disimpan.</p></div></header>
+<div class="revision-list">{% for revision in page_obj %}<details class="reading-panel revision" {% if forloop.first %}open{% endif %}><summary>Revisi {{ revision.number }} · {{ revision.get_status_display }} <span>{{ revision.changed_at|date:"j M Y, H:i" }} WIB</span></summary><div class="revision-content"><p class="help-text">Oleh {{ revision.changed_by.get_full_name|default:revision.changed_by.username }} · Minggu {{ revision.week_number }}</p><p><strong>Alasan:</strong> {{ revision.reason }}</p><h2>{{ revision.title }}</h2><div class="prose">{{ revision.summary|linebreaks }}</div>{% if revision.attachment_id %}<p class="file-name">Lampiran: {{ revision.attachment.original_name }}</p><a class="button button-quiet" href="{% url 'materials:download' material.pk revision.pk %}">Unduh lampiran revisi {{ revision.number }}</a>{% else %}<p class="help-text">Tanpa lampiran pada revisi ini.</p>{% endif %}</div></details>{% endfor %}</div>
+{% include "materials/pagination.html" %}
+{% endblock %}

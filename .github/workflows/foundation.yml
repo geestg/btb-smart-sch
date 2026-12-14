@@ -1,0 +1,24 @@
+name: Foundation checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  foundation:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+      - name: Prepare local test environment
+        shell: pwsh
+        run: ./scripts/setup_local.ps1
+      - run: docker compose config --quiet
+      - run: docker compose build
+      - run: docker compose up -d --wait db
+      - run: docker compose run --rm web python manage.py migrate --noinput
+      - run: docker compose run --rm web python manage.py check
+      - run: docker compose run --rm web python manage.py makemigrations --check --dry-run
+      - run: docker compose run --rm web python -m pip check
+      - run: docker compose run --rm web python manage.py test --noinput
+      - name: Stop CI containers
+        if: always()
+        run: docker compose down

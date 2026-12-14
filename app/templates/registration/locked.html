@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Tunggu sebelum mencoba kembali{% endblock %}
+{% block content %}
+<section class="status-card">
+  <span class="eyebrow">Perlindungan akun</span>
+  <h1>Tunggu sebelum mencoba kembali</h1>
+  <p>Terlalu banyak percobaan masuk yang gagal. Coba kembali setelah {{ cooloff_timedelta }}. Jika Anda membutuhkan bantuan, hubungi operator sekolah.</p>
+  <a class="button button-primary" href="{% url 'login' %}">Kembali ke halaman masuk</a>
+</section>
+{% endblock %}
